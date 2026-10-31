@@ -165,5 +165,5 @@ jobs:
           target: builder
           build-args: |
             VULKAN_VERSION=${{ env.VULKAN_VERSION }}
-            LLAMA_SWAP_VERSION=263
+            LLAMA_SWAP_VERSION=268
             HALO_VERSION=${{ env.HALO_VERSION }}
