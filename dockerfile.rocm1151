@@ -1,0 +1,17 @@
+ARG LLAMA_SWAP_VERSION=282
+ARG HALO_VERSION=b1029
+FROM ubuntu:26.04 AS builder
+ARG LLAMA_SWAP_VERSION
+ARG HALO_VERSION
+
+WORKDIR /app
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    ca-certificates libvulkan1 mesa-vulkan-drivers curl vulkan-tools libgomp1 unzip libatomic1 && \
+    rm -rf /var/lib/apt/lists/*
+
+ADD --unpack=true https://github.com/mostlygeek/llama-swap/releases/download/v${LLAMA_SWAP_VERSION}/llama-swap_${LLAMA_SWAP_VERSION}_linux_amd64.tar.gz ./llama-swap/
+
+RUN mkdir -p ./llama/llama-halo-vulkan/ && curl -L https://github.com/halo-box/strix-llama.cpp/releases/download/${HALO_VERSION}/llama-${HALO_VERSION}-ubuntu-vulkan-x64.zip -o /tmp/llama.zip && unzip -q /tmp/llama.zip -d ./llama/llama-halo-vulkan/ && rm /tmp/llama.zip && chmod -R +x ./llama/llama-halo-vulkan/
+
+ENTRYPOINT ["./llama-swap/llama-swap","-config","./data/llama-swap.yml","-listen","0.0.0.0:12345","-watch-config"]
